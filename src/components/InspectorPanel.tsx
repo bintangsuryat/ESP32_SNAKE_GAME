@@ -175,45 +175,66 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
   return (
     <aside
       aria-label="Hardware Inspector Panel"
-      className="flex flex-col w-full h-full bg-[#101622] border-t lg:border-t-0 lg:border-l border-slate-800 min-h-0"
+      className="flex flex-col w-full h-full bg-[#131419] border border-white/[0.07] rounded-2xl overflow-hidden min-h-0"
     >
-      {/* Tab Navigation Bar */}
-      <div
-        role="tablist"
-        aria-label="Inspector Tabs"
-        className="grid grid-cols-4 border-b border-slate-800 bg-[#0D121C] shrink-0"
-      >
-        {tabs.map((tab) => {
-          const active = activeTab === tab.id;
-          return (
-            <button
-              key={tab.id}
-              type="button"
-              role="tab"
-              aria-selected={active}
-              onClick={() => onTabChange(tab.id)}
-              className={`flex items-center justify-center gap-1.5 py-2.5 px-2 text-xs font-medium whitespace-nowrap transition-colors border-b-2 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-sky-400 ${
-                active
-                  ? 'border-sky-400 text-sky-300 bg-[#141C2B]'
-                  : 'border-transparent text-slate-400 hover:text-slate-200 hover:bg-[#121927]'
-              }`}
-            >
-              {tab.icon}
-              <span>{tab.label}</span>
-            </button>
-          );
-        })}
+      {/* Haulix-inspired Panel Header + Segmented Tabs */}
+      <div className="px-4 pt-3.5 pb-2.5 border-b border-white/[0.06] bg-[#14151B] shrink-0 space-y-3">
+        <div className="flex items-center justify-between gap-2">
+          <div>
+            <h2 className="text-sm font-semibold text-[#F0EFEE] leading-tight">
+              Telemetry &amp; Controls
+            </h2>
+            <p className="text-[11px] font-mono text-zinc-400 mt-0.5">
+              State: <span className="text-[#D4E94B]">{firmwareState}</span> · 115200 baud
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={onResetEsp32}
+            aria-label="Reboot Microcontroller"
+            className="w-8 h-8 rounded-full bg-[#1D1F27] border border-white/[0.07] hover:border-white/[0.16] flex items-center justify-center text-zinc-300 hover:text-white cursor-pointer transition-colors"
+          >
+            <RotateCcw className="w-3.5 h-3.5" />
+          </button>
+        </div>
+
+        <div
+          role="tablist"
+          aria-label="Inspector Tabs"
+          className="grid grid-cols-4 gap-1 p-1 rounded-xl bg-[#0D0E12] border border-white/[0.05]"
+        >
+          {tabs.map((tab) => {
+            const active = activeTab === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                onClick={() => onTabChange(tab.id)}
+                className={`flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-lg text-[11px] font-medium whitespace-nowrap transition-colors duration-75 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D4E94B] ${
+                  active
+                    ? 'bg-[#252833] text-[#F0EFEE] border border-white/[0.08]'
+                    : 'border border-transparent text-zinc-400 hover:text-zinc-200'
+                }`}
+              >
+                {tab.icon}
+                <span>{tab.label}</span>
+              </button>
+            );
+          })}
+        </div>
       </div>
 
       {/* Tab Body */}
       <div className="flex-1 min-h-0 overflow-y-auto lab-scroll">
         {activeTab === 'controls' && (
-          <div className="p-4 space-y-5">
-            {/* OLED Color Theme */}
-            <section className="space-y-2">
+          <div className="p-4 space-y-4">
+            {/* OLED Color Theme Module */}
+            <section className="p-3.5 rounded-xl bg-[#181A21] border border-white/[0.06] space-y-2.5">
               <div className="flex items-center justify-between">
-                <h2 className="text-xs font-semibold text-slate-200">OLED Phosphor Theme</h2>
-                <span className="text-[11px] font-mono text-slate-400">
+                <h3 className="text-xs font-semibold text-zinc-200">OLED Phosphor Theme</h3>
+                <span className="text-[11px] font-mono text-zinc-400">
                   {settings.theme.toUpperCase()}
                 </span>
               </div>
@@ -225,10 +246,10 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
                       key={opt.id}
                       type="button"
                       onClick={() => onUpdateSettings({ theme: opt.id })}
-                      className={`flex items-center gap-2 px-2.5 py-2 rounded-md border text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${
+                      className={`flex items-center gap-2 px-2.5 py-2 rounded-lg border text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${
                         selected
-                          ? 'border-sky-500/70 bg-sky-500/10 text-sky-200'
-                          : 'border-slate-800 bg-[#0D121C] text-slate-300 hover:border-slate-700'
+                          ? 'border-[#D4E94B]/60 bg-[#D4E94B]/10 text-[#F0EFEE]'
+                          : 'border-white/[0.06] bg-[#121318] text-zinc-300 hover:border-white/[0.14]'
                       }`}
                     >
                       <span className={`w-2.5 h-4 rounded-[2px] shrink-0 ${opt.swatch}`} />
@@ -239,9 +260,9 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
               </div>
             </section>
 
-            {/* Display Optics & Scale */}
-            <section className="space-y-3 pt-4 border-t border-slate-800/80">
-              <h2 className="text-xs font-semibold text-slate-200">Display Optics & Scale</h2>
+            {/* Display Optics & Scale Module */}
+            <section className="p-3.5 rounded-xl bg-[#181A21] border border-white/[0.06] space-y-3">
+              <h3 className="text-xs font-semibold text-zinc-200">Display Optics &amp; Scale</h3>
 
               <div className="grid grid-cols-2 gap-2">
                 <button
@@ -249,10 +270,10 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
                   role="switch"
                   aria-checked={pixelGrid}
                   onClick={onTogglePixelGrid}
-                  className={`flex items-center justify-between px-3 py-2 rounded-md border text-xs font-medium cursor-pointer transition-colors ${
+                  className={`flex items-center justify-between px-3 py-2 rounded-lg border text-xs font-medium cursor-pointer transition-colors ${
                     pixelGrid
-                      ? 'border-sky-500/60 bg-sky-500/10 text-sky-200'
-                      : 'border-slate-800 bg-[#0D121C] text-slate-400 hover:text-slate-200'
+                      ? 'border-[#E5A93B]/60 bg-[#E5A93B]/10 text-[#F0EFEE]'
+                      : 'border-white/[0.06] bg-[#121318] text-zinc-400 hover:text-zinc-200'
                   }`}
                 >
                   <span>Pixel Grid</span>
@@ -264,10 +285,10 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
                   role="switch"
                   aria-checked={crtGlow}
                   onClick={onToggleCrtGlow}
-                  className={`flex items-center justify-between px-3 py-2 rounded-md border text-xs font-medium cursor-pointer transition-colors ${
+                  className={`flex items-center justify-between px-3 py-2 rounded-lg border text-xs font-medium cursor-pointer transition-colors ${
                     crtGlow
-                      ? 'border-sky-500/60 bg-sky-500/10 text-sky-200'
-                      : 'border-slate-800 bg-[#0D121C] text-slate-400 hover:text-slate-200'
+                      ? 'border-[#E5A93B]/60 bg-[#E5A93B]/10 text-[#F0EFEE]'
+                      : 'border-white/[0.06] bg-[#121318] text-zinc-400 hover:text-zinc-200'
                   }`}
                 >
                   <span>OLED Glow</span>
@@ -277,10 +298,10 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
 
               <div className="space-y-1.5">
                 <div className="flex items-center justify-between text-xs">
-                  <label htmlFor="display-scale-slider" className="text-slate-300 font-medium">
+                  <label htmlFor="display-scale-slider" className="text-zinc-300 font-medium">
                     Workbench Scale
                   </label>
-                  <span className="font-mono tabular-nums text-sky-300">
+                  <span className="font-mono tabular-nums text-[#D4E94B]">
                     {displayScale.toFixed(1)}x
                   </span>
                 </div>
@@ -292,22 +313,18 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
                   step={0.1}
                   value={displayScale}
                   onChange={(e) => onChangeDisplayScale(parseFloat(e.target.value))}
-                  className="w-full accent-sky-400 cursor-pointer"
+                  className="w-full accent-[#D4E94B] cursor-pointer"
                 />
               </div>
-            </section>
 
-            {/* Hardware Actions */}
-            <section className="space-y-2.5 pt-4 border-t border-slate-800/80">
-              <h2 className="text-xs font-semibold text-slate-200">Hardware Controls</h2>
-              <div className="grid grid-cols-2 gap-2">
+              <div className="grid grid-cols-2 gap-2 pt-1">
                 <button
                   type="button"
                   onClick={() => onUpdateSettings({ soundEnabled: !settings.soundEnabled })}
-                  className={`flex items-center justify-center gap-2 px-3 py-2 rounded-md border text-xs font-medium cursor-pointer transition-colors ${
+                  className={`flex items-center justify-center gap-2 px-3 py-2 rounded-lg border text-xs font-medium cursor-pointer transition-colors ${
                     settings.soundEnabled
-                      ? 'border-slate-700 bg-[#151D2C] text-slate-200 hover:border-slate-600'
-                      : 'border-amber-500/40 bg-amber-500/10 text-amber-300'
+                      ? 'border-white/[0.08] bg-[#1F212A] text-zinc-200 hover:border-white/[0.16]'
+                      : 'border-[#E5A93B]/40 bg-[#E5A93B]/10 text-[#E5A93B]'
                   }`}
                 >
                   {settings.soundEnabled ? (
@@ -321,23 +338,21 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
                 <button
                   type="button"
                   onClick={onResetEsp32}
-                  className="flex items-center justify-center gap-2 px-3 py-2 rounded-md border border-slate-700 bg-[#151D2C] hover:bg-[#1B2538] text-slate-200 text-xs font-medium cursor-pointer transition-colors"
+                  className="flex items-center justify-center gap-2 px-3 py-2 rounded-lg border border-white/[0.08] bg-[#1F212A] hover:bg-[#272A35] text-zinc-200 text-xs font-medium cursor-pointer transition-colors"
                 >
-                  <RotateCcw className="w-3.5 h-3.5 text-sky-400" />
+                  <RotateCcw className="w-3.5 h-3.5 text-[#D4E94B]" />
                   <span>Reset ESP32</span>
                 </button>
               </div>
             </section>
 
-            {/* Clickable & Holdable Keyboard Mapping Legend */}
-            <section className="space-y-2.5 pt-4 border-t border-slate-800/80">
+            {/* Interactive Hardware Input Legend */}
+            <section className="p-3.5 rounded-xl bg-[#181A21] border border-white/[0.06] space-y-2.5">
               <div className="flex items-center justify-between">
-                <h2 className="text-xs font-semibold text-slate-200">
-                  Button & Keyboard Legend
-                </h2>
-                <span className="text-[11px] font-mono text-slate-400">
-                  {firmwareState}
-                </span>
+                <h3 className="text-xs font-semibold text-zinc-200">
+                  Button &amp; Keyboard Mapping
+                </h3>
+                <span className="text-[11px] font-mono text-zinc-400">INPUT_PULLUP</span>
               </div>
 
               <div className="space-y-1.5">
@@ -365,10 +380,10 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
                       onPointerUp={() => onButtonPointerUp(btnId)}
                       onPointerLeave={() => onButtonPointerUp(btnId)}
                       onPointerCancel={() => onButtonPointerUp(btnId)}
-                      className={`w-full flex items-center justify-between px-3 py-2 rounded-md border text-left transition-colors cursor-pointer ${
+                      className={`w-full flex items-center justify-between px-3 py-2 rounded-lg border text-left transition-colors cursor-pointer ${
                         active
-                          ? 'border-sky-400 bg-sky-500/15 text-slate-100'
-                          : 'border-slate-800 bg-[#0D121C] text-slate-300 hover:border-slate-700'
+                          ? 'border-[#D4E94B]/70 bg-[#D4E94B]/12 text-white'
+                          : 'border-white/[0.06] bg-[#121318] text-zinc-300 hover:border-white/[0.14]'
                       }`}
                     >
                       <div className="flex items-center gap-2 min-w-0">
@@ -376,14 +391,12 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
                           className="w-2 h-2 rounded-full shrink-0"
                           style={{ backgroundColor: pin.wireColor }}
                         />
-                        <span className="font-mono text-xs font-semibold">
-                          {btnId}
-                        </span>
-                        <span className="text-xs text-slate-400 truncate">
+                        <span className="font-mono text-xs font-semibold">{btnId}</span>
+                        <span className="text-xs text-zinc-400 truncate">
                           {pin.menuRole} / {pin.snakeRole}
                         </span>
                       </div>
-                      <kbd className="px-1.5 py-0.5 rounded bg-slate-800/90 border border-slate-700 font-mono text-[11px] text-slate-200 whitespace-nowrap shrink-0">
+                      <kbd className="px-1.5 py-0.5 rounded bg-[#1E2028] border border-white/[0.08] font-mono text-[11px] text-zinc-200 whitespace-nowrap shrink-0">
                         {keyHint}
                       </kbd>
                     </button>
@@ -394,10 +407,10 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
                   type="button"
                   onClick={onQuickExitMenu}
                   disabled={firmwareState === 'MAIN_MENU' || firmwareState === 'BOOT_SPLASH'}
-                  className="w-full flex items-center justify-between px-3 py-2 rounded-md border border-slate-800 bg-[#0D121C] text-slate-300 hover:border-slate-700 disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer text-xs transition-colors"
+                  className="w-full flex items-center justify-between px-3 py-2 rounded-lg border border-white/[0.06] bg-[#121318] text-zinc-300 hover:border-white/[0.14] disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer text-xs transition-colors"
                 >
                   <span>Return to Main Menu immediately</span>
-                  <kbd className="px-1.5 py-0.5 rounded bg-slate-800/90 border border-slate-700 font-mono text-[11px] text-slate-200">
+                  <kbd className="px-1.5 py-0.5 rounded bg-[#1E2028] border border-white/[0.08] font-mono text-[11px] text-zinc-200">
                     Esc
                   </kbd>
                 </button>
@@ -408,20 +421,20 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
 
         {activeTab === 'serial' && (
           <div className="flex flex-col h-full min-h-[340px]">
-            <div className="flex items-center justify-between px-3 py-2 border-b border-slate-800 bg-[#0D121C] shrink-0">
-              <div className="flex items-center gap-2 text-xs font-mono text-slate-400">
+            <div className="flex items-center justify-between px-3.5 py-2 border-b border-white/[0.06] bg-[#15161D] shrink-0">
+              <div className="flex items-center gap-2 text-xs font-mono text-zinc-400">
                 <span>UART0</span>
                 <span aria-hidden="true">·</span>
-                <span className="text-slate-300">115200 baud</span>
+                <span className="text-zinc-200">115200 baud</span>
               </div>
               <div className="flex items-center gap-2">
                 <button
                   type="button"
                   onClick={onToggleVerboseI2c}
-                  className={`px-2 py-1 rounded text-[11px] font-mono border cursor-pointer transition-colors ${
+                  className={`px-2.5 py-1 rounded-md text-[11px] font-mono border cursor-pointer transition-colors ${
                     verboseI2c
-                      ? 'border-sky-500/60 bg-sky-500/15 text-sky-300'
-                      : 'border-slate-800 bg-[#121927] text-slate-400 hover:text-slate-200'
+                      ? 'border-[#D4E94B]/60 bg-[#D4E94B]/12 text-[#D4E94B]'
+                      : 'border-white/[0.07] bg-[#1B1D25] text-zinc-400 hover:text-zinc-200'
                   }`}
                 >
                   Verbose I2C
@@ -430,7 +443,7 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
                   type="button"
                   onClick={onClearSerial}
                   aria-label="Clear Serial Monitor"
-                  className="flex items-center gap-1 px-2 py-1 rounded text-[11px] font-mono border border-slate-800 bg-[#121927] text-slate-400 hover:text-slate-200 cursor-pointer"
+                  className="flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-mono border border-white/[0.07] bg-[#1B1D25] text-zinc-400 hover:text-zinc-200 cursor-pointer"
                 >
                   <Trash2 className="w-3 h-3" />
                   <span>Clear</span>
@@ -440,10 +453,10 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
 
             <div
               data-testid="serial-monitor-output"
-              className="flex-1 p-3 overflow-y-auto lab-scroll bg-[#080B11] font-mono text-[11.5px] leading-relaxed space-y-1"
+              className="flex-1 p-3.5 overflow-y-auto lab-scroll bg-[#0D0E12] font-mono text-[11.5px] leading-relaxed space-y-1"
             >
               {serialLogs.length === 0 ? (
-                <div className="text-slate-500 italic">
+                <div className="text-zinc-500 italic">
                   Serial buffer cleared. Waiting for ESP32 UART output...
                 </div>
               ) : (
@@ -452,24 +465,24 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
                     entry.category === 'BOOT'
                       ? 'text-emerald-400'
                       : entry.category === 'BTN'
-                        ? 'text-amber-300'
+                        ? 'text-[#E5A93B]'
                         : entry.category === 'FSM'
-                          ? 'text-sky-400'
+                          ? 'text-[#D4E94B]'
                           : entry.category === 'SNAKE'
-                            ? 'text-cyan-300'
+                            ? 'text-sky-300'
                             : entry.category === 'I2C'
-                              ? 'text-slate-500'
+                              ? 'text-zinc-500'
                               : 'text-violet-300';
 
                   const sec = (entry.timeMs / 1000).toFixed(2).padStart(6, ' ');
 
                   return (
                     <div key={entry.id} className="flex items-start gap-2 break-words">
-                      <span className="text-slate-600 tabular-nums shrink-0">{sec}s</span>
+                      <span className="text-zinc-600 tabular-nums shrink-0">{sec}s</span>
                       <span className={`${catColor} font-semibold shrink-0`}>
                         [{entry.category}]
                       </span>
-                      <span className="text-slate-300 min-w-0">{entry.message}</span>
+                      <span className="text-zinc-300 min-w-0">{entry.message}</span>
                     </div>
                   );
                 })
@@ -482,20 +495,20 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
         {activeTab === 'pinout' && (
           <div className="p-4 space-y-3">
             <div className="flex items-center justify-between text-xs">
-              <span className="font-semibold text-slate-200">Live GPIO & Bus Matrix</span>
-              <span className="font-mono text-slate-400">3.3V Logic</span>
+              <span className="font-semibold text-zinc-200">Live GPIO &amp; Bus Matrix</span>
+              <span className="font-mono text-zinc-400">3.3V Logic</span>
             </div>
 
-            <div className="border border-slate-800 rounded-md overflow-hidden bg-[#0A0E16]">
+            <div className="border border-white/[0.07] rounded-xl overflow-hidden bg-[#0F1015]">
               <table className="w-full text-left border-collapse text-xs font-mono">
                 <thead>
-                  <tr className="border-b border-slate-800 bg-[#0F1521] text-slate-400 text-[11px]">
-                    <th className="py-2 px-2.5 font-medium">Pin</th>
-                    <th className="py-2 px-2 font-medium">Signal</th>
-                    <th className="py-2 px-2 font-medium">State</th>
+                  <tr className="border-b border-white/[0.07] bg-[#161820] text-zinc-400 text-[11px]">
+                    <th className="py-2.5 px-3 font-medium">Pin</th>
+                    <th className="py-2.5 px-2 font-medium">Signal</th>
+                    <th className="py-2.5 px-3 font-medium text-right">State</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-800/70">
+                <tbody className="divide-y divide-white/[0.05]">
                   {pinRows.map((row) => {
                     let stateText = row.isLow ? 'LOW 0V' : 'HIGH 3.3V';
                     let stateClass = row.isLow
@@ -504,23 +517,25 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
 
                     if (row.isBus) {
                       stateText = row.isLow ? 'TX ACTIVE' : 'IDLE HIGH';
-                      stateClass = row.isLow ? 'text-sky-300 font-semibold' : 'text-slate-400';
+                      stateClass = row.isLow ? 'text-[#D4E94B] font-semibold' : 'text-zinc-400';
                     } else if (row.isPwm) {
                       stateText = row.isLow ? 'PWM TONE' : 'LOW 0V';
-                      stateClass = row.isLow ? 'text-violet-300 font-semibold' : 'text-slate-400';
+                      stateClass = row.isLow ? 'text-violet-300 font-semibold' : 'text-zinc-400';
                     }
 
                     return (
-                      <tr key={row.gpio} className="hover:bg-slate-900/50">
-                        <td className="py-2 px-2.5 text-slate-200 whitespace-nowrap">
+                      <tr key={row.gpio} className="hover:bg-white/[0.02]">
+                        <td className="py-2.5 px-3 text-zinc-200 whitespace-nowrap">
                           <div>{row.gpio}</div>
-                          <div className="text-[10px] text-slate-500">{row.mode}</div>
+                          <div className="text-[10px] text-zinc-500">{row.mode}</div>
                         </td>
-                        <td className="py-2 px-2 text-slate-300">
-                          <div className="font-semibold text-slate-200">{row.peripheral}</div>
-                          <div className="text-[10px] text-slate-500 font-sans">{row.role}</div>
+                        <td className="py-2.5 px-2 text-zinc-300">
+                          <div className="font-semibold text-zinc-100">{row.peripheral}</div>
+                          <div className="text-[10px] text-zinc-500 font-sans">{row.role}</div>
                         </td>
-                        <td className={`py-2 px-2 tabular-nums whitespace-nowrap ${stateClass}`}>
+                        <td
+                          className={`py-2.5 px-3 text-right tabular-nums whitespace-nowrap ${stateClass}`}
+                        >
                           {stateText}
                         </td>
                       </tr>
@@ -534,15 +549,15 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
 
         {activeTab === 'cpp' && (
           <div className="flex flex-col h-full min-h-[340px]">
-            <div className="flex items-center justify-between gap-2 px-3 py-2 border-b border-slate-800 bg-[#0D121C] shrink-0">
-              <div className="flex items-center gap-1 p-0.5 rounded bg-[#080B11] border border-slate-800">
+            <div className="flex items-center justify-between gap-2 px-3.5 py-2 border-b border-white/[0.06] bg-[#15161D] shrink-0">
+              <div className="flex items-center gap-1 p-0.5 rounded-lg bg-[#0D0E12] border border-white/[0.06]">
                 <button
                   type="button"
                   onClick={() => setCppFile('main.cpp')}
-                  className={`px-2.5 py-1 rounded text-[11px] font-mono cursor-pointer transition-colors ${
+                  className={`px-2.5 py-1 rounded-md text-[11px] font-mono cursor-pointer transition-colors ${
                     cppFile === 'main.cpp'
-                      ? 'bg-sky-500/20 text-sky-300'
-                      : 'text-slate-400 hover:text-slate-200'
+                      ? 'bg-[#232630] text-[#F0EFEE]'
+                      : 'text-zinc-400 hover:text-zinc-200'
                   }`}
                 >
                   main.cpp
@@ -550,10 +565,10 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
                 <button
                   type="button"
                   onClick={() => setCppFile('platformio.ini')}
-                  className={`px-2.5 py-1 rounded text-[11px] font-mono cursor-pointer transition-colors ${
+                  className={`px-2.5 py-1 rounded-md text-[11px] font-mono cursor-pointer transition-colors ${
                     cppFile === 'platformio.ini'
-                      ? 'bg-sky-500/20 text-sky-300'
-                      : 'text-slate-400 hover:text-slate-200'
+                      ? 'bg-[#232630] text-[#F0EFEE]'
+                      : 'text-zinc-400 hover:text-zinc-200'
                   }`}
                 >
                   platformio.ini
@@ -564,7 +579,7 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
                 <button
                   type="button"
                   onClick={handleCopyCode}
-                  className="flex items-center gap-1 px-2.5 py-1 rounded text-[11px] font-medium border border-slate-700 bg-[#151D2C] hover:bg-[#1B2538] text-slate-200 cursor-pointer"
+                  className="flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-medium border border-white/[0.08] bg-[#1D1F27] hover:bg-[#252833] text-zinc-200 cursor-pointer"
                 >
                   {copied ? (
                     <>
@@ -582,7 +597,7 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
                   type="button"
                   onClick={handleDownloadCode}
                   aria-label={`Download ${cppFile}`}
-                  className="flex items-center gap-1 px-2.5 py-1 rounded text-[11px] font-medium border border-sky-500/40 bg-sky-500/15 hover:bg-sky-500/25 text-sky-200 cursor-pointer"
+                  className="flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-semibold bg-[#D4E94B] hover:bg-[#dff261] text-[#0B0C0F] cursor-pointer"
                 >
                   <Download className="w-3 h-3" />
                   <span>Save</span>
@@ -590,7 +605,7 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
               </div>
             </div>
 
-            <pre className="flex-1 p-3 overflow-auto lab-scroll bg-[#080B11] font-mono text-[11px] leading-relaxed text-slate-300">
+            <pre className="flex-1 p-3.5 overflow-auto lab-scroll bg-[#0D0E12] font-mono text-[11px] leading-relaxed text-zinc-300">
               <code>{activeCode}</code>
             </pre>
           </div>

@@ -202,11 +202,30 @@ export class MenuController {
   }
 
   public triggerQuickMenuExit(): void {
-    if (this.state !== 'MAIN_MENU' && this.state !== 'BOOT_SPLASH') {
-      this.audio.playBack();
-      this.log('BTN', 'ESC shortcut -> Returning to MAIN_MENU');
+    if (this.state !== 'MAIN_MENU') {
+      if (this.state !== 'BOOT_SPLASH') {
+        this.audio.playBack();
+        this.log('BTN', 'ESC shortcut -> Returning to MAIN_MENU');
+      }
       this.transitionTo('MAIN_MENU');
     }
+  }
+
+  public launchApp(appIndex: number): void {
+    const safeIndex = Math.max(0, Math.min(appIndex, MENU_APPS.length - 1));
+    this.selectedAppIndex = safeIndex;
+    this.slideAnimMs = 0;
+    this.slideFromOffset = 0;
+    const chosen = MENU_APPS[safeIndex];
+    this.audio.playLaunch();
+    if (chosen.id === 'APP_SNAKE') {
+      this.snake.setWallMode(this.settings.wallMode);
+      this.snake.setSpeedMode(this.settings.speedMode);
+      this.snake.reset();
+    } else if (chosen.id === 'APP_SETTINGS') {
+      this.settingsCursor = 0;
+    }
+    this.transitionTo(chosen.id);
   }
 
   public update(dtMs: number, nowMs: number): void {

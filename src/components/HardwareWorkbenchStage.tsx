@@ -172,6 +172,7 @@ interface HardwareWorkbenchStageProps {
   onButtonPointerDown: (btn: ButtonId) => void;
   onButtonPointerUp: (btn: ButtonId) => void;
   onResetEsp32: () => void;
+  onChangeDisplayScale?: (next: number) => void;
 }
 
 export const HardwareWorkbenchStage: React.FC<HardwareWorkbenchStageProps> = ({
@@ -188,6 +189,7 @@ export const HardwareWorkbenchStage: React.FC<HardwareWorkbenchStageProps> = ({
   onButtonPointerDown,
   onButtonPointerUp,
   onResetEsp32,
+  onChangeDisplayScale,
 }) => {
   const [hoveredWireId, setHoveredWireId] = useState<string | null>(null);
   const [selectedWireId, setSelectedWireId] = useState<string | null>(null);
@@ -1026,30 +1028,56 @@ export const HardwareWorkbenchStage: React.FC<HardwareWorkbenchStageProps> = ({
             );
           })}
         </div>
+
+        {/* Haulix-style Floating Zoom Controls */}
+        {onChangeDisplayScale && (
+          <div className="hidden sm:flex flex-col gap-1.5 absolute right-3 top-1/2 -translate-y-1/2 z-10">
+            <button
+              type="button"
+              aria-label="Zoom In Workbench"
+              onClick={() =>
+                onChangeDisplayScale(Math.min(5.0, Number((displayScale + 0.2).toFixed(1))))
+              }
+              className="w-8 h-8 rounded-full bg-[#1C1E26] border border-white/[0.08] text-zinc-200 hover:bg-[#252833] flex items-center justify-center text-sm font-semibold cursor-pointer transition-colors"
+            >
+              +
+            </button>
+            <button
+              type="button"
+              aria-label="Zoom Out Workbench"
+              onClick={() =>
+                onChangeDisplayScale(Math.max(3.0, Number((displayScale - 0.2).toFixed(1))))
+              }
+              className="w-8 h-8 rounded-full bg-[#1C1E26] border border-white/[0.08] text-zinc-200 hover:bg-[#252833] flex items-center justify-center text-sm font-semibold cursor-pointer transition-colors"
+            >
+              −
+            </button>
+          </div>
+        )}
       </div>
 
       {/* Bottom Electrical Route Inspector Bar */}
-      <div className="w-full max-w-[920px] mt-1 px-3 py-2 rounded-md border border-slate-800/90 bg-[#0F1521]/90 flex items-center justify-between gap-4 text-xs font-mono">
+      <div className="w-full mt-2 px-3.5 py-2.5 rounded-xl border border-white/[0.07] bg-[#17181E]/95 flex items-center justify-between gap-4 text-xs font-mono">
         {inspectedWire ? (
           <div className="flex items-center gap-2.5 min-w-0">
             <span
               className="w-2.5 h-2.5 rounded-sm shrink-0"
               style={{ backgroundColor: inspectedWire.color }}
             />
-            <span className="text-slate-100 font-semibold whitespace-nowrap">
+            <span className="text-zinc-100 font-semibold whitespace-nowrap">
               {inspectedWire.fromPin} → {inspectedWire.toPin}
             </span>
-            <span className="text-slate-500" aria-hidden="true">
+            <span className="text-zinc-600" aria-hidden="true">
               ·
             </span>
-            <span className="text-slate-400 truncate">{inspectedWire.role}</span>
+            <span className="text-zinc-400 truncate">{inspectedWire.role}</span>
           </div>
         ) : (
-          <div className="text-slate-400 truncate">
+          <div className="text-zinc-400 truncate">
             Hover or click any wire to inspect its pinout &amp; role.
           </div>
         )}
-        <div className="text-slate-500 whitespace-nowrap shrink-0 hidden sm:block">
+        <div className="text-zinc-500 whitespace-nowrap shrink-0 hidden sm:block">
           Hold BTN4 (S / ↓) 800ms or press Esc to exit app
         </div>
       </div>
