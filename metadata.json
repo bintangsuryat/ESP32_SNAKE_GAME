@@ -1,0 +1,6 @@
+{
+  "name": "ESP32 OLED Hardware Lab",
+  "description": "Interactive ESP32 + 0.96\" I2C OLED (SSD1306 128x64) hardware interface simulator with 4 tactile push buttons, monochrome icon menu OS, Nokia 3310-style Snake, live GPIO pinout logic, serial monitor, and C++ firmware export.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
